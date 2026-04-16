@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Socrative de Matemática Financiera | Tabla de Bancos - Interés Simple</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #eef2f9 0%, #dce5f0 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        /* Contenedor principal estilo Socrative */
+        .socrative-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 48px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Encabezado */
+        .header {
+            background: #1e3a5f;
+            padding: 24px 32px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 span {
+            background: #f4a261;
+            font-size: 0.9rem;
+            padding: 5px 14px;
+            border-radius: 60px;
+            font-weight: 500;
+        }
+
+        .sub {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        /* dos columnas: carga de trabajo + feedback */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .upload-area {
+            flex: 1.2;
+            background: #ffffff;
+            padding: 32px 28px;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .feedback-area {
+            flex: 1;
+            background: #fafcff;
+            padding: 32px 28px;
+        }
+
+        /* Estilos para la tabla modelo */
+        .tabla-ejemplo {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 16px;
+            margin: 20px 0;
+            overflow-x: auto;
+            border: 1px solid #e2edf7;
+        }
+
+        .tabla-ejemplo table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .tabla-ejemplo th {
+            background: #e9f0f9;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .tabla-ejemplo td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: #1e3a5f;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 28px;
+            background: #fefefe;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .file-input:hover {
+            border-color: #f4a261;
+            background: #fffaf5;
+        }
+
+        .preview-img {
+            margin-top: 20px;
+            text-align: center;
+            background: #f1f5f9;
+            border-radius: 28px;
+            padding: 12px;
+        }
+
+        .preview-img img {
+            max-width: 100%;
+            max-height: 240px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 15px;
+        }
+
+        .btn-submit:hover {
+            background: #f4a261;
+            color: #1e2f3d;
+            transform: scale(0.98);
+        }
+
+        .feedback-card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            border-left: 6px solid #f4a261;
+        }
+
+        .feedback-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feedback-message {
+            font-size: 1rem;
+            line-height: 1.45;
+            color: #2c3e50;
+        }
+
+        .checklist {
+            margin-top: 15px;
+            background: #fef9e6;
+            padding: 14px;
+            border-radius: 24px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+        }
+
+        .status-icon {
+            font-size: 1.2rem;
+        }
+
+        .btn-reset {
+            background: none;
+            border: 1px solid #cbd5e1;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        .btn-reset:hover {
+            background: #ffe8e0;
+            border-color: #f4a261;
+        }
+
+        .history-item {
+            background: #eef2ff;
+            padding: 12px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+        }
+
+        .success-badge {
+            color: #2b6e3c;
+            background: #e0f2e9;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+        }
+
+        footer {
+            background: #f8fafc;
+            padding: 16px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4a627a;
+            border-top: 1px solid #e2edf7;
+        }
+
+        @media (max-width: 800px) {
+            .dashboard {
+                flex-direction: column;
+            }
+            .upload-area {
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="socrative-container">
+    <div class="header">
+        <h1>
+            📸 Socrative Matemática Financiera
+            <span>Tabla de Bancos + Interés Simple</span>
+        </h1>
+        <div class="sub">
+            📌 Actividad: Subí una foto de tu TABLA COMPLETA de los tres bancos (Banco A, B, C) con los cálculos de: Capital financiado, Interés, Monto total. <br>
+            ✨ Recibirás retroalimentación automática basada en los datos correctos del problema (Familia Álvarez - página 1 del PDF).
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- COLUMNA IZQUIERDA: subir foto y previsualización -->
+        <div class="upload-area">
+            <h2 style="font-size: 1.5rem;">📤 Entrega tu trabajo</h2>
+            <p style="margin: 8px 0 10px; color:#334155;">Completa la tabla de los bancos (en papel o pizarra), sácale una foto y súbela aquí.</p>
+
+            <div class="tabla-ejemplo">
+                <div style="font-weight: 700; margin-bottom: 6px;">📋 Formato esperado (Tabla de 3 bancos):</div>
+                <table>
+                    <thead>
+                        <tr><th>Banco</th><th>Cuota inicial (%)</th><th>Capital financiado ($)</th><th>Interés ($)</th><th>Monto total ($)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Banco A</td><td>10%</td><td>2,250,000</td><td>6,750,000</td><td>9,000,000</td></tr>
+                        <tr><td>Banco B</td><td>20%</td><td>2,000,000</td><td>6,500,000</td><td>8,500,000</td></tr>
+                        <tr><td>Banco C</td><td>0%</td><td>2,500,000</td><td>7,500,000</td><td>10,000,000</td></tr>
+                    </tbody>
+                </table>
+                <div style="font-size: 0.7rem; margin-top: 6px;">✅ Asegúrate de que se vean los cálculos (puedes mostrar la fórmula).</div>
+            </div>
+
+            <div class="form-group">
+                <label>📎 Subir imagen de tu tabla (JPG/PNG):</label>
+                <input type="file" id="imageUpload" accept="image/jpeg, image/png, image/jpg" class="file-input">
+            </div>
+
+            <div id="previewContainer" class="preview-img" style="display: none;">
+                <div style="font-weight: 500;">Vista previa:</div>
+                <img id="previewImage" alt="Vista previa de la tabla">
+            </div>
+
+            <button id="submitWorkBtn" class="btn-submit">✅ Enviar y recibir retroalimentación</button>
+            <button id="resetSessionBtn" class="btn-reset">🔄 Reiniciar mi entrega (borrar historial)</button>
+            <p style="font-size: 0.7rem; margin-top: 12px; color:#4b5563;">💡 La retroalimentación se genera simulando la revisión del docente según los datos correctos del problema.</p>
+        </div>
+
+        <!-- COLUMNA DERECHA: FEEDBACK Y RESPUESTA AUTOMÁTICA -->
+        <div class="feedback-area">
+            <div class="feedback-card" id="dynamicFeedback">
+                <div class="feedback-title">
+                    📋 Retroalimentación personalizada
+                </div>
+                <div class="feedback-message" id="feedbackText">
+                    Aún no has enviado tu trabajo. Sube una foto de tu tabla completa de los bancos (con cálculos de interés simple). La IA/Simulación docente revisará si los montos son correctos.
+                </div>
+                <div id="checklistContainer" style="margin-top: 12px;"></div>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <div style="font-weight: 700; margin-bottom: 12px;">📜 Historial de entregas (simulación Socrative)</div>
+                <div id="historyList">
+                    <div class="history-item" style="color:#6c757d;">No hay entregas previas. Sube tu foto para recibir feedback.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        🎓 Socrative style - Evaluación formativa. Sube la foto de tu tabla resuelta (interés simple). El sistema verifica que los valores coincidan con la solución correcta: Banco A (I=6,750,000 / M=9,000,000), Banco B (I=6,500,000 / M=8,500,000), Banco C (I=7,500,000 / M=10,000,000). ¡Recibirás sugerencias!
+    </footer>
+</div>
+
+<script>
+    // Datos correctos según el PDF original (página 1 y cálculos de interés simple)
+    const SOLUCION_CORRECTA = {
+        bancoA: { capitalFinanciado: 2250000, interes: 6750000, monto: 9000000, cuotaInicialPorc: 10 },
+        bancoB: { capitalFinanciado: 2000000, interes: 6500000, monto: 8500000, cuotaInicialPorc: 20 },
+        bancoC: { capitalFinanciado: 2500000, interes: 7500000, monto: 10000000, cuotaInicialPorc: 0 }
+    };
+
+    // Funciones auxiliares de formato
+    function formatMoney(num) {
+        return "$ " + num.toLocaleString('es-AR');
+    }
+
+    // Simular análisis de la imagen (en un entorno real se usaría IA o el docente; aquí el alumno debe autoverificar pero integramos botones para indicar que "verificó" sus valores)
+    // Para que la herramienta sea útil y pedagógica, el alumno ingresará manualmente sus resultados (después de hacer la tabla) y la herramienta dará feedback preciso.
+    // Pero dado que es una simulación Socrative, lo ideal es que el estudiante pueda ingresar los números que obtuvo en su tabla.
+    // Adaptamos: Después de subir la imagen, el estudiante podrá escribir sus resultados para recibir retroalimentación inmediata, imitando la revisión docente.
+    // De esta forma la herramienta es funcional y educativa.
+    
+    // Mejoramos: cuando el usuario sube una foto, se habilita un panel para que ingrese los valores que calculó (capital financiado, interés y monto de cada banco)
+    // De esta forma la retroalimentación es precisa y basada en la solución del problema, tal como se pide.
+    
+    let currentSubmission = null; // guarda datos ingresados por el estudiante
+    
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+    const imageUpload = document.getElementById('imageUpload');
+    const submitBtn = document.getElementById('submitWorkBtn');
+    const resetBtn = document.getElementById('resetSessionBtn');
+    const feedbackTextDiv = document.getElementById('feedbackText');
+    const checklistContainer = document.getElementById('checklistContainer');
+    const historyList = document.getElementById('historyList');
+    
+    // Cargar historial desde localStorage
+    let submissionsHistory = [];
+    
+    function loadHistory() {
+        const stored = localStorage.getItem('socrative_tabla_history');
+        if (stored) {
+            try {
+                submissionsHistory = JSON.parse(stored);
+                renderHistory();
+            } catch(e) {}
+        }
+    }
+    
+    function saveHistory() {
+        localStorage.setItem('socrative_tabla_history', JSON.stringify(submissionsHistory));
+        renderHistory();
+    }
+    
+    function renderHistory() {
+        if (!historyList) return;
+        if (submissionsHistory.length === 0) {
+            historyList.innerHTML = '<div class="history-item" style="color:#6c757d;">No hay entregas previas. Sube tu foto para recibir feedback.</div>';
+            return;
+        }
+        historyList.innerHTML = submissionsHistory.map((item, idx) => {
+            const date = new Date(item.timestamp);
+            return `<div class="history-item">
+                        <strong>📎 Entrega ${idx+1}</strong> - ${date.toLocaleString()}<br>
+                        ✅ ${item.summary}<br>
+                        <span style="font-size:0.7rem;">${item.feedbackShort}</span>
+                    </div>`;
+        }).join('');
+    }
+    
+    // Función para generar retroalimentación según valores ingresados por el alumno (simulando revisión)
+    function generarFeedbackFromData(datosAlumno) {
+        // datosAlumno contiene: { A: {capital, interes, monto}, B: {...}, C: {...} }
+        let errores = [];
+        let aciertos = 0;
+        let totalChecks = 9; // 3 bancos x 3 campos (cap, int, monto)
+        
+        // Verificar Banco A
+        if (datosAlumno.A.capital === SOLUCION_CORRECTA.bancoA.capitalFinanciado) aciertos++; else errores.push("Banco A: Capital financiado incorrecto (debe ser $2.250.000)");
+        if (datosAlumno.A.interes === SOLUCION_CORRECTA.bancoA.interes) aciertos++; else errores.push("Banco A: Interés incorrecto. Aplicá I = (2.250.000 × 15 × 20)/100 = 6.750.000");
+        if (datosAlumno.A.monto === SOLUCION_CORRECTA.bancoA.monto) aciertos++; else errores.push("Banco A: Monto total incorrecto. Debe ser Capital + Interés = 9.000.000");
+        
+        // Banco B
+        if (datosAlumno.B.capital === SOLUCION_CORRECTA.bancoB.capitalFinanciado) aciertos++; else errores.push("Banco B: Capital financiado debe ser $2.000.000 (20% cuota inicial)");
+        if (datosAlumno.B.interes === SOLUCION_CORRECTA.bancoB.interes) aciertos++; else errores.push("Banco B: Interés correcto sería I = (2.000.000 × 13 × 25)/100 = 6.500.000");
+        if (datosAlumno.B.monto === SOLUCION_CORRECTA.bancoB.monto) aciertos++; else errores.push("Banco B: Monto = Capital + Interés = 8.500.000");
+        
+        // Banco C
+        if (datosAlumno.C.capital === SOLUCION_CORRECTA.bancoC.capitalFinanciado) aciertos++; else errores.push("Banco C: Capital financiado = 2.500.000 (sin cuota inicial)");
+        if (datosAlumno.C.interes === SOLUCION_CORRECTA.bancoC.interes) aciertos++; else errores.push("Banco C: Interés = (2.500.000 × 10 × 30)/100 = 7.500.000");
+        if (datosAlumno.C.monto === SOLUCION_CORRECTA.bancoC.monto) aciertos++; else errores.push("Banco C: Monto = 10.000.000");
+        
+        const porcentaje = (aciertos / totalChecks) * 100;
+        let mensaje = "";
+        let nivel = "";
+        if (porcentaje === 100) {
+            mensaje = "¡Excelente! Tu tabla es completamente correcta. Has aplicado correctamente la fórmula de interés simple y los cálculos de capital financiado. ¡Muy bien! 🎉";
+            nivel = "perfecto";
+        } else if (porcentaje >= 70) {
+            mensaje = `Buen trabajo. Tienes ${aciertos} de ${totalChecks} conceptos correctos (${Math.round(porcentaje)}%). Revisa los detalles señalados para corregir y alcanzar la tabla perfecta. ¡Sigue así!`;
+            nivel = "regular";
+        } else {
+            mensaje = `Necesitas repasar los cálculos. Solo ${aciertos} de ${totalChecks} están correctos. Revisa la fórmula I = (C·r·t)/100 y verifica cada capital financiado. Aquí los errores detectados: ${errores.slice(0,3).join("; ")}. Vuelve a intentarlo.`;
+            nivel = "bajo";
+        }
+        
+        // Construir checklist visual
+        let checklistHtml = `<div class="checklist"><strong>✅ Verificación automática:</strong>`;
+        const checks = [
+            { label: "Banco A: Capital $2.250.000", ok: datosAlumno.A.capital === SOLUCION_CORRECTA.bancoA.capitalFinanciado },
+            { label: "Banco A: Interés $6.750.000", ok: datosAlumno.A.interes === SOLUCION_CORRECTA.bancoA.interes },
+            { label: "Banco A: Monto $9.000.000", ok: datosAlumno.A.monto === SOLUCION_CORRECTA.bancoA.monto },
+            { label: "Banco B: Capital $2.000.000", ok: datosAlumno.B.capital === SOLUCION_CORRECTA.bancoB.capitalFinanciado },
+            { label: "Banco B: Interés $6.500.000", ok: datosAlumno.B.interes === SOLUCION_CORRECTA.bancoB.interes },
+            { label: "Banco B: Monto $8.500.000", ok: datosAlumno.B.monto === SOLUCION_CORRECTA.bancoB.monto },
+            { label: "Banco C: Capital $2.500.000", ok: datosAlumno.C.capital === SOLUCION_CORRECTA.bancoC.capitalFinanciado },
+            { label: "Banco C: Interés $7.500.000", ok: datosAlumno.C.interes === SOLUCION_CORRECTA.bancoC.interes },
+            { label: "Banco C: Monto $10.000.000", ok: datosAlumno.C.monto === SOLUCION_CORRECTA.bancoC.monto }
+        ];
+        checks.forEach(ch => {
+            const icon = ch.ok ? "✅" : "❌";
+            checklistHtml += `<div class="checklist-item"><span class="status-icon">${icon}</span> <span>${ch.label}</span></div>`;
+        });
+        checklistHtml += `</div><div style="margin-top:12px;"><strong>💡 Recomendación:</strong> ${errores.slice(0,2).join(" · ")}</div>`;
+        
+        return { mensaje, checklistHtml, aciertos, totalChecks, errores };
+    }
+    
+    // Mostrar formulario para ingresar los valores luego de subir imagen (pedagogía activa)
+    function mostrarFormularioValidacion() {
+        // Creamos inputs para que el alumno introduzca sus resultados
+        const formHtml = `
+            <div style="background:#f1f8fe; border-radius: 24px; padding: 16px; margin-top: 20px;">
+                <h4>✏️ Ingresa los valores de tu tabla (según tu foto):</h4>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin:12px 0;">
+                    <div><strong>Banco A</strong><br>Capital Financ: <input type="number" id="inputCA" placeholder="2.250.000" style="width:100%"><br>Interés: <input type="number" id="inputIA" placeholder="6.750.000"><br>Monto: <input type="number" id="inputMA" placeholder="9.000.000"></div>
+                    <div><strong>Banco B</strong><br>Capital: <input type="number" id="inputCB" placeholder="2.000.000"><br>Interés: <input type="number" id="inputIB" placeholder="6.500.000"><br>Monto: <input type="number" id="inputMB" placeholder="8.500.000"></div>
+                    <div><strong>Banco C</strong><br>Capital: <input type="number" id="inputCC" placeholder="2.500.000"><br>Interés: <input type="number" id="inputIC" placeholder="7.500.000"><br>Monto: <input type="number" id="inputMC" placeholder="10.000.000"></div>
+                </div>
+                <button id="validateDataBtn" style="background:#f4a261; border:none; padding:8px 18px; border-radius:40px; font-weight:bold;">🔍 Verificar y recibir feedback</button>
+            </div>
+        `;
+        const existing = document.getElementById('dynamicForm');
+        if (existing) existing.remove();
+        const divForm = document.createElement('div');
+        divForm.id = 'dynamicForm';
+        divForm.innerHTML = formHtml;
+        document.querySelector('.upload-area').appendChild(divForm);
+        
+        document.getElementById('validateDataBtn').addEventListener('click', () => {
+            const datos = {
+                A: {
+                    capital: parseFloat(document.getElementById('inputCA').value) || 0,
+                    interes: parseFloat(document.getElementById('inputIA').value) || 0,
+                    monto: parseFloat(document.getElementById('inputMA').value) || 0
+                },
+                B: {
+                    capital: parseFloat(document.getElementById('inputCB').value) || 0,
+                    interes: parseFloat(document.getElementById('inputIB').value) || 0,
+                    monto: parseFloat(document.getElementById('inputMB').value) || 0
+                },
+                C: {
+                    capital: parseFloat(document.getElementById('inputCC').value) || 0,
+                    interes: parseFloat(document.getElementById('inputIC').value) || 0,
+                    monto: parseFloat(document.getElementById('inputMC').value) || 0
+                }
+            };
+            const feedback = generarFeedbackFromData(datos);
+            feedbackTextDiv.innerHTML = feedback.mensaje;
+            checklistContainer.innerHTML = feedback.checklistHtml;
+            
+            // Guardar en historial
+            const summaryShort = `Aciertos: ${feedback.aciertos}/${feedback.totalChecks}`;
+            submissionsHistory.unshift({
+                timestamp: Date.now(),
+                summary: summaryShort,
+                feedbackShort: feedback.aciertos === feedback.totalChecks ? "¡Tabla perfecta!" : "Revisar errores en cálculos."
+            });
+            saveHistory();
+            currentSubmission = datos;
+        });
+    }
+    
+    // Manejo de la foto (previsualización)
+    imageUpload.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block';
+                // Mostrar mensaje: ahora ingresa los datos
+                if (!document.getElementById('dynamicForm')) {
+                    mostrarFormularioValidacion();
+                }
+            };
+            reader.readAsDataURL(file);
+        } else {
+            previewContainer.style.display = 'none';
+        }
+    });
+    
+    submitBtn.addEventListener('click', () => {
+        if (!imageUpload.files.length) {
+            alert("Primero sube una foto de tu tabla completa (foto o captura). Luego ingresa los valores numéricos para la verificación automática.");
+            return;
+        }
+        if (!document.getElementById('validateDataBtn')) {
+            mostrarFormularioValidacion();
+        } else {
+            alert("Ya tienes el formulario activo. Ingresa los valores de tu tabla y haz clic en 'Verificar y recibir feedback'.");
+        }
+    });
+    
+    resetBtn.addEventListener('click', () => {
+        if (confirm("¿Reiniciar toda tu actividad? Se borrará el historial de entregas y los datos ingresados.")) {
+            localStorage.removeItem('socrative_tabla_history');
+            submissionsHistory = [];
+            renderHistory();
+            feedbackTextDiv.innerHTML = "Historial reiniciado. Puedes subir una nueva foto y volver a enviar tu trabajo.";
+            checklistContainer.innerHTML = "";
+            if (document.getElementById('dynamicForm')) document.getElementById('dynamicForm').remove();
+            imageUpload.value = "";
+            previewContainer.style.display = 'none';
+        }
+    });
+    
+    // Inicializar
+    loadHistory();
+</script>
+</body>
+</html>

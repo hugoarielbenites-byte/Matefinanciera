@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GeoGebra Style | Interés Simple: Crecimiento del interés por banco (Ejes Cartesianos)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #eef2f5;
+            padding: 30px 20px;
+        }
+
+        .geogebra-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            padding: 20px 30px;
+            color: white;
+            border-bottom: 4px solid #f39c12;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #f39c12;
+            font-size: 0.85rem;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .sub {
+            opacity: 0.85;
+            margin-top: 6px;
+            font-size: 0.9rem;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            padding: 28px 24px;
+            gap: 40px;
+        }
+
+        /* Cada gráfico individual estilo GeoGebra */
+        .grafico-card {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .card-header {
+            background: #f8fafc;
+            padding: 16px 24px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bank-badge {
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #eef2ff;
+        }
+
+        .datos-bank {
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 28px;
+            font-size: 0.8rem;
+        }
+
+        .chart-wrapper {
+            padding: 20px 20px 10px 20px;
+            position: relative;
+        }
+
+        canvas {
+            max-height: 320px;
+            width: 100%;
+            background: #ffffff;
+        }
+
+        .ecuacion-linea {
+            padding: 12px 24px 20px 24px;
+            font-size: 0.85rem;
+            border-top: 1px solid #edf2f7;
+            background: #fefdf8;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .insight {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        footer {
+            background: #f1f5f9;
+            padding: 16px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4b5563;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 750px) {
+            .dashboard {
+                padding: 16px;
+            }
+            .card-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="geogebra-container">
+    <div class="header">
+        <h1>
+            📈 GeoGebra Style · Interés Simple
+            <span class="badge">Crecimiento del interés en el tiempo</span>
+        </h1>
+        <div class="sub">
+            🧮 Representación cartesiana separada por banco (Banco A, Banco B, Banco C). Eje X → Tiempo (años) | Eje Y → Interés acumulado ($). 
+            Datos extraídos del problema inicial (Familia Álvarez, página 1 del PDF).
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- GRÁFICO BANCO A -->
+        <div class="grafico-card">
+            <div class="card-header">
+                <h2>🏛️ Banco A <span class="bank-badge">15% anual · 20 años</span></h2>
+                <div class="datos-bank">💰 Capital financiado: $2.250.000 | Tasa: 15% | Plazo: 20 años</div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartBancoA" width="800" height="320" style="display: block; width:100%; height:auto;"></canvas>
+            </div>
+            <div class="ecuacion-linea">
+                <span>📐 <strong>Función lineal:</strong> I(t) = (2.250.000 × 15 × t) / 100 = 337.500 · t</span>
+                <span class="insight">🔍 Interés total al año 20: <strong>$6.750.000</strong></span>
+            </div>
+        </div>
+
+        <!-- GRÁFICO BANCO B -->
+        <div class="grafico-card">
+            <div class="card-header">
+                <h2>🏦 Banco B <span class="bank-badge">13% anual · 25 años</span></h2>
+                <div class="datos-bank">💰 Capital financiado: $2.000.000 | Tasa: 13% | Plazo: 25 años</div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartBancoB" width="800" height="320" style="display: block; width:100%; height:auto;"></canvas>
+            </div>
+            <div class="ecuacion-linea">
+                <span>📐 <strong>Función lineal:</strong> I(t) = (2.000.000 × 13 × t) / 100 = 260.000 · t</span>
+                <span class="insight">🔍 Interés total al año 25: <strong>$6.500.000</strong></span>
+            </div>
+        </div>
+
+        <!-- GRÁFICO BANCO C -->
+        <div class="grafico-card">
+            <div class="card-header">
+                <h2>🏧 Banco C <span class="bank-badge">10% anual · 30 años</span></h2>
+                <div class="datos-bank">💰 Capital financiado: $2.500.000 | Tasa: 10% | Plazo: 30 años</div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartBancoC" width="800" height="320" style="display: block; width:100%; height:auto;"></canvas>
+            </div>
+            <div class="ecuacion-linea">
+                <span>📐 <strong>Función lineal:</strong> I(t) = (2.500.000 × 10 × t) / 100 = 250.000 · t</span>
+                <span class="insight">🔍 Interés total al año 30: <strong>$7.500.000</strong></span>
+            </div>
+        </div>
+    </div>
+    <footer>
+        🧮 Visualización estilo GeoGebra · Interés Simple · Cada gráfico muestra el crecimiento lineal del interés acumulado (eje cartesiano). 
+        La pendiente depende del capital y la tasa. Banco A crece más rápido (pendiente 337,500), pero se detiene en 20 años. Banco C tiene pendiente menor pero mayor plazo.
+    </footer>
+</div>
+
+<script>
+    // Datos de los bancos según el PDF original
+    const bancos = {
+        A: {
+            nombre: "Banco A",
+            capital: 2250000,
+            tasa: 15,
+            plazo: 20,
+            color: "#2c5282",
+            pendiente: (2250000 * 15) / 100,  // 337500
+            ecuacion: "I = 337.500 · t"
+        },
+        B: {
+            nombre: "Banco B",
+            capital: 2000000,
+            tasa: 13,
+            plazo: 25,
+            color: "#2b6b3e",
+            pendiente: (2000000 * 13) / 100,  // 260000
+            ecuacion: "I = 260.000 · t"
+        },
+        C: {
+            nombre: "Banco C",
+            capital: 2500000,
+            tasa: 10,
+            plazo: 30,
+            color: "#9c4221",
+            pendiente: (2500000 * 10) / 100,  // 250000
+            ecuacion: "I = 250.000 · t"
+        }
+    };
+
+    // Función para generar años y valores de interés acumulado
+    function generarDatos(bancoKey) {
+        const banco = bancos[bancoKey];
+        const maxYear = banco.plazo;
+        const years = [];
+        const intereses = [];
+        for (let t = 0; t <= maxYear; t++) {
+            years.push(t);
+            const interes = (banco.capital * banco.tasa * t) / 100;
+            intereses.push(interes);
+        }
+        return { years, intereses, maxYear };
+    }
+
+    // Formatear números en pesos argentinos
+    const formatMoney = (value) => {
+        return "$" + value.toLocaleString('es-AR');
+    };
+
+    // Configuración común para los gráficos estilo GeoGebra (ejes cartesianos claros)
+    const crearConfiguracion = (etiquetaX, etiquetaY, titulo, colorLinea, datosInteres, years, maxYear, pendienteValor) => {
+        return {
+            type: 'line',
+            data: {
+                labels: years.map(y => `${y}`),
+                datasets: [
+                    {
+                        label: `Interés acumulado · ${etiquetaX}`,
+                        data: datosInteres,
+                        borderColor: colorLinea,
+                        backgroundColor: 'transparent',
+                        borderWidth: 3,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: colorLinea,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 1.5,
+                        tension: 0,
+                        fill: false,
+                        borderDash: []
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let value = context.raw;
+                                return `Interés: ${formatMoney(value)}`;
+                            },
+                            title: function(context) {
+                                return `Año ${context[0].label}`;
+                            }
+                        }
+                    },
+                    legend: {
+                        display: false  // limpio, más geogebra
+                    },
+                    title: {
+                        display: true,
+                        text: `📈 ${titulo}`,
+                        font: { size: 13, weight: 'normal' },
+                        padding: { bottom: 12 }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: '⏱️ Tiempo (años)',
+                            font: { weight: 'bold', size: 11 },
+                            color: '#1f3a48'
+                        },
+                        ticks: {
+                            stepSize: 2,
+                            autoSkip: true,
+                            maxRotation: 45
+                        },
+                        grid: { color: '#e9ecef', drawBorder: true }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: '💰 Interés acumulado (ARS)',
+                            font: { weight: 'bold', size: 11 }
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return formatMoney(value);
+                            },
+                            stepSize: 1000000
+                        },
+                        beginAtZero: true,
+                        grid: { color: '#e9ecef' }
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                elements: {
+                    point: {
+                        hoverRadius: 7
+                    }
+                }
+            }
+        };
+    };
+
+    // Renderizar cada gráfico
+    let chartA, chartB, chartC;
+
+    function renderGraficos() {
+        // Banco A
+        const dataA = generarDatos('A');
+        const ctxA = document.getElementById('chartBancoA').getContext('2d');
+        if (chartA) chartA.destroy();
+        chartA = new Chart(ctxA, crearConfiguracion(
+            'Banco A', 'Interés ($)', `Crecimiento lineal · I = ${bancos.A.pendiente.toLocaleString()} · t`,
+            bancos.A.color, dataA.intereses, dataA.years, dataA.maxYear, bancos.A.pendiente
+        ));
+
+        // Banco B
+        const dataB = generarDatos('B');
+        const ctxB = document.getElementById('chartBancoB').getContext('2d');
+        if (chartB) chartB.destroy();
+        chartB = new Chart(ctxB, crearConfiguracion(
+            'Banco B', 'Interés ($)', `Crecimiento lineal · I = ${bancos.B.pendiente.toLocaleString()} · t`,
+            bancos.B.color, dataB.intereses, dataB.years, dataB.maxYear, bancos.B.pendiente
+        ));
+
+        // Banco C
+        const dataC = generarDatos('C');
+        const ctxC = document.getElementById('chartBancoC').getContext('2d');
+        if (chartC) chartC.destroy();
+        chartC = new Chart(ctxC, crearConfiguracion(
+            'Banco C', 'Interés ($)', `Crecimiento lineal · I = ${bancos.C.pendiente.toLocaleString()} · t`,
+            bancos.C.color, dataC.intereses, dataC.years, dataC.maxYear, bancos.C.pendiente
+        ));
+    }
+
+    // Inicializar y manejar redimensionamiento para mantener claridad
+    window.addEventListener('load', () => {
+        renderGraficos();
+    });
+
+    window.addEventListener('resize', () => {
+        renderGraficos();
+    });
+</script>
+</body>
+</html>

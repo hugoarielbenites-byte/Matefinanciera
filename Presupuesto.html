@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Planilla de Presupuesto | Excel interactivo | Cargar + Calcular</title>
+    <!-- Fuentes y estilos -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f5;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #1e2a3a;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Encabezado */
+        .header {
+            margin-bottom: 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .title-section h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e4663;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .title-section h1 i {
+            color: #2a7a3e;
+            font-size: 1.8rem;
+        }
+        .title-section p {
+            color: #4a627a;
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+        .excel-badge {
+            background: #1e6f3f;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Barra de herramientas con botones claros */
+        .toolbar {
+            background: #f8f9fc;
+            border: 1px solid #d4dce6;
+            border-radius: 12px 12px 0 0;
+            padding: 12px 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tool-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #2c3e50;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tool-btn i {
+            font-size: 0.9rem;
+        }
+        .tool-btn:hover {
+            background: #e9ecef;
+            border-color: #8faaad;
+            transform: translateY(-1px);
+        }
+        .btn-primary {
+            background: #1e6f3f;
+            border-color: #1e6f3f;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0f5a34;
+        }
+        .btn-secondary {
+            background: #2c6e9e;
+            border-color: #2c6e9e;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #1f5580;
+        }
+        .btn-warning {
+            background: #e6a017;
+            border-color: #e6a017;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #cc8c10;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #bdc4d0;
+        }
+
+        /* Tabla estilo Excel */
+        .excel-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #d4dce6;
+            background: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+        .budget-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            font-family: 'Inter', monospace;
+            min-width: 700px;
+        }
+        .budget-table th, .budget-table td {
+            border: 1px solid #e2e8f0;
+            padding: 12px 10px;
+            vertical-align: top;
+        }
+        .budget-table th {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: #1e4663;
+            font-size: 0.8rem;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        .section-header td {
+            background-color: #e6f0f5;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #0f3b2c;
+            border-top: 1px solid #cbd5e1;
+        }
+        .label-cell {
+            font-weight: 600;
+            background-color: #fafcff;
+            width: 240px;
+        }
+        .amount-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+        }
+        input.amount-input {
+            width: 100%;
+            border: none;
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 6px 4px;
+            background: transparent;
+            outline: none;
+            border-radius: 6px;
+        }
+        input.amount-input:focus {
+            background: #fffbe6;
+            box-shadow: 0 0 0 2px #a0c4ff;
+        }
+        input.concept-input, input.concept-input-exp {
+            width: 95%;
+            border: none;
+            background: transparent;
+            font-weight: 500;
+            outline: none;
+            font-size: 0.85rem;
+            padding: 4px 0;
+        }
+        input.concept-input:focus, input.concept-input-exp:focus {
+            background: #f1f9ff;
+            border-radius: 6px;
+        }
+        .readonly-cell {
+            background: #f8fafc;
+            font-weight: 700;
+            text-align: right;
+            color: #1f5e3a;
+        }
+        .total-row {
+            background-color: #eef2f9;
+            font-weight: 800;
+            border-top: 2px solid #cbd5e1;
+        }
+        .balance-row {
+            background-color: #e0f2fe;
+            font-weight: 800;
+        }
+        .negative {
+            color: #c2410c;
+        }
+        .positive {
+            color: #15803d;
+        }
+        .summary-footer {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: #f1f5f9;
+            padding: 18px 24px;
+            border-radius: 20px;
+            align-items: center;
+        }
+        .summary-card {
+            background: white;
+            border-radius: 20px;
+            padding: 10px 24px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            min-width: 140px;
+        }
+        .summary-card span {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #5c6e7e;
+            letter-spacing: 0.5px;
+        }
+        .summary-card .value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            font-family: monospace;
+        }
+        .note {
+            font-size: 0.7rem;
+            color: #4a627a;
+            margin-top: 1.2rem;
+            text-align: center;
+            background: #eef3fa;
+            padding: 8px;
+            border-radius: 60px;
+        }
+        button i {
+            pointer-events: none;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .summary-card .value { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title-section">
+            <h1><i class="fas fa-file-excel"></i> Planilla de Presupuesto | Modo Excel</h1>
+            <p><i class="fas fa-pen-ruler"></i> Edita los montos y conceptos directamente en las celdas. Usa los botones para <strong>Cargar ejemplo</strong> o <strong>Calcular</strong> totales.</p>
+        </div>
+        <div class="excel-badge">
+            <i class="fas fa-calculator"></i> Datos editables en tiempo real
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="btn-group">
+            <button class="tool-btn btn-primary" id="calcularBtn"><i class="fas fa-sync-alt"></i> Calcular Totales</button>
+            <button class="tool-btn btn-secondary" id="cargarEjemploBtn"><i class="fas fa-upload"></i> Cargar Ejemplo (Viaje/Fiesta)</button>
+            <button class="tool-btn btn-warning" id="resetLimpiarBtn"><i class="fas fa-trash-alt"></i> Limpiar todo</button>
+        </div>
+        <div class="btn-group">
+            <button class="tool-btn btn-outline" id="addIncomeRowBtn"><i class="fas fa-plus-circle"></i> Añadir ingreso</button>
+            <button class="tool-btn btn-outline" id="addExpenseRowBtn"><i class="fas fa-plus-circle"></i> Añadir gasto</button>
+        </div>
+        <span style="font-size:0.7rem; background:#eef2ff; padding:5px 14px; border-radius:40px;"><i class="fas fa-edit"></i> Haz clic en cualquier monto o concepto</span>
+    </div>
+
+    <div class="excel-wrapper">
+        <table class="budget-table" id="budgetTable">
+            <thead>
+                <tr>
+                    <th>Concepto / Categoría</th>
+                    <th>Monto (USD / moneda local)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Los datos se generan dinámicamente con JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="summary-footer">
+        <div class="summary-card"><span>💰 Total Ingresos</span><div class="value" id="totalIncomeVal">$0.00</div></div>
+        <div class="summary-card"><span>📉 Total Gastos</span><div class="value" id="totalExpenseVal">$0.00</div></div>
+        <div class="summary-card"><span>⚖️ Saldo (Ahorro / Déficit)</span><div class="value" id="balanceVal">$0.00</div></div>
+        <div class="summary-card"><span>📊 Estado</span><div class="value" id="statusMsg" style="font-size:1rem;">—</div></div>
+    </div>
+    <div class="note">
+        <i class="fas fa-lightbulb"></i> <strong>Botón "Calcular Totales":</strong> actualiza los resúmenes y el estado financiero.  
+        <strong>"Cargar Ejemplo":</strong> precarga un presupuesto para una fiesta/viaje (basado en trabajo grupal).  
+        Puedes añadir filas y editar cualquier celda.
+    </div>
+</div>
+
+<script>
+    // Estructura de datos: ingresos y gastos
+    let incomeRows = [
+        { name: "Salario / Ingreso principal", amount: 1250.00 },
+        { name: "Trabajos extras / freelance", amount: 320.50 }
+    ];
+    
+    let expenseRows = [
+        { name: "Alquiler / Hipoteca", amount: 450.00 },
+        { name: "Alimentación", amount: 280.00 },
+        { name: "Transporte / Gasolina", amount: 95.00 },
+        { name: "Servicios básicos (luz, agua)", amount: 65.00 },
+        { name: "Entretenimiento / Cine", amount: 40.00 }
+    ];
+
+    // Referencias DOM
+    const tbody = document.getElementById('tableBody');
+    const totalIncomeSpan = document.getElementById('totalIncomeVal');
+    const totalExpenseSpan = document.getElementById('totalExpenseVal');
+    const balanceSpan = document.getElementById('balanceVal');
+    const statusMsgSpan = document.getElementById('statusMsg');
+
+    // Funciones auxiliares
+    function formatMoney(value) {
+        return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(value);
+    }
+
+    function parseAmountFromInput(value) {
+        let parsed = parseFloat(value);
+        return isNaN(parsed) ? 0 : parsed;
+    }
+
+    // Función principal para calcular y actualizar todos los totales (sin necesidad de re-render completo)
+    function calcularTotales() {
+        // Primero sincronizamos los datos actuales desde los inputs del DOM (para capturar cambios no guardados en el modelo)
+        sincronizarDatosDesdeDOM();
+        
+        let totalIncome = incomeRows.reduce((sum, row) => sum + (typeof row.amount === 'number' ? row.amount : 0), 0);
+        let totalExpense = expenseRows.reduce((sum, row) => sum + (typeof row.amount === 'number' ? row.amount : 0), 0);
+        let balance = totalIncome - totalExpense;
+        
+        totalIncomeSpan.innerText = formatMoney(totalIncome);
+        totalExpenseSpan.innerText = formatMoney(totalExpense);
+        balanceSpan.innerText = formatMoney(balance);
+        
+        if (balance > 0) {
+            balanceSpan.classList.add('positive');
+            balanceSpan.classList.remove('negative');
+            statusMsgSpan.innerHTML = `<i class="fas fa-chart-line"></i> Superávit · Puedes ahorrar`;
+            statusMsgSpan.style.color = "#15803d";
+        } else if (balance < 0) {
+            balanceSpan.classList.add('negative');
+            balanceSpan.classList.remove('positive');
+            statusMsgSpan.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Déficit · Revisa tus gastos`;
+            statusMsgSpan.style.color = "#c2410c";
+        } else {
+            balanceSpan.classList.remove('positive', 'negative');
+            statusMsgSpan.innerHTML = `<i class="fas fa-balance-scale"></i> Equilibrio exacto`;
+            statusMsgSpan.style.color = "#2c5f8a";
+        }
+        
+        // Actualizar también las filas de totales dentro de la tabla (sin re-render completo para preservar foco)
+        actualizarTotalesEnTabla(totalIncome, totalExpense, balance);
+    }
+    
+    // Sincroniza los arrays incomeRows y expenseRows con lo que el usuario haya escrito en inputs vivos
+    function sincronizarDatosDesdeDOM() {
+        // Ingresos: buscar todos los inputs con data-income-amount y los conceptos
+        const incomeAmountInputs = document.querySelectorAll('input[data-income-amount]');
+        incomeAmountInputs.forEach((input, idx) => {
+            if (incomeRows[idx]) {
+                let newVal = parseAmountFromInput(input.value);
+                incomeRows[idx].amount = newVal;
+            }
+        });
+        const incomeNameInputs = document.querySelectorAll('input[data-income-name]');
+        incomeNameInputs.forEach((input, idx) => {
+            if (incomeRows[idx]) {
+                incomeRows[idx].name = input.value;
+            }
+        });
+        
+        // Gastos
+        const expenseAmountInputs = document.querySelectorAll('input[data-expense-amount]');
+        expenseAmountInputs.forEach((input, idx) => {
+            if (expenseRows[idx]) {
+                let newVal = parseAmountFromInput(input.value);
+                expenseRows[idx].amount = newVal;
+            }
+        });
+        const expenseNameInputs = document.querySelectorAll('input[data-expense-name]');
+        expenseNameInputs.forEach((input, idx) => {
+            if (expenseRows[idx]) {
+                expenseRows[idx].name = input.value;
+            }
+        });
+    }
+    
+    // Actualizar las celdas de resumen dentro de la tabla (fila totales y saldo)
+    function actualizarTotalesEnTabla(totalIncome, totalExpense, balance) {
+        const totalIncomeCell = document.getElementById('displayTotalIncome');
+        const totalExpenseCell = document.getElementById('displayTotalExpense');
+        const balanceCell = document.getElementById('displayBalance');
+        if (totalIncomeCell) totalIncomeCell.innerText = formatMoney(totalIncome);
+        if (totalExpenseCell) totalExpenseCell.innerText = formatMoney(totalExpense);
+        if (balanceCell) {
+            balanceCell.innerText = formatMoney(balance);
+            balanceCell.className = `readonly-cell ${balance >= 0 ? 'positive' : 'negative'}`;
+        }
+    }
+    
+    // Render completo de la tabla (después de modificar estructura)
+    function renderTable() {
+        tbody.innerHTML = '';
+        
+        // SECCIÓN INGRESOS
+        const incomeHeader = document.createElement('tr');
+        incomeHeader.classList.add('section-header');
+        incomeHeader.innerHTML = `<td colspan="2" style="background:#d9e8f0;"><i class="fas fa-arrow-down"></i> <strong>INGRESOS</strong> (fuentes de dinero)</td>`;
+        tbody.appendChild(incomeHeader);
+        
+        incomeRows.forEach((row, idx) => {
+            const tr = document.createElement('tr');
+            const tdLabel = document.createElement('td');
+            tdLabel.className = 'label-cell';
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.value = row.name;
+            nameInput.classList.add('concept-input');
+            nameInput.setAttribute('data-income-name', idx);
+            tdLabel.appendChild(document.createTextNode('💰 '));
+            tdLabel.appendChild(nameInput);
+            
+            const tdAmount = document.createElement('td');
+            tdAmount.className = 'amount-cell';
+            const amountInput = document.createElement('input');
+            amountInput.type = 'number';
+            amountInput.step = 'any';
+            amountInput.value = row.amount;
+            amountInput.classList.add('amount-input');
+            amountInput.setAttribute('data-income-amount', idx);
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            deleteBtn.style.background = 'none';
+            deleteBtn.style.border = 'none';
+            deleteBtn.style.cursor = 'pointer';
+            deleteBtn.style.marginLeft = '8px';
+            deleteBtn.style.color = '#b91c1c';
+            deleteBtn.style.fontSize = '0.75rem';
+            deleteBtn.title = 'Eliminar ingreso';
+            deleteBtn.onclick = (function(i) { return function() { eliminarFila('income', i); }; })(idx);
+            
+            tdAmount.appendChild(amountInput);
+            tdAmount.appendChild(deleteBtn);
+            tr.appendChild(tdLabel);
+            tr.appendChild(tdAmount);
+            tbody.appendChild(tr);
+        });
+        
+        // Botón inline para añadir ingreso
+        const addIncomeInline = document.createElement('tr');
+        addIncomeInline.style.backgroundColor = '#f9fafb';
+        addIncomeInline.innerHTML = `<td colspan="2" style="padding:6px 10px;"><button class="tool-btn" id="inlineAddIncome" style="width:100%; background:#eef2ff;"><i class="fas fa-plus"></i> + Añadir ingreso</button></td>`;
+        tbody.appendChild(addIncomeInline);
+        
+        // SECCIÓN GASTOS
+        const expenseHeader = document.createElement('tr');
+        expenseHeader.classList.add('section-header');
+        expenseHeader.innerHTML = `<td colspan="2" style="background:#f0e6dd;"><i class="fas fa-arrow-up"></i> <strong>GASTOS</strong> (fijos, variables, ocasionales)</td>`;
+        tbody.appendChild(expenseHeader);
+        
+        expenseRows.forEach((row, idx) => {
+            const tr = document.createElement('tr');
+            const tdLabel = document.createElement('td');
+            tdLabel.className = 'label-cell';
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.value = row.name;
+            nameInput.classList.add('concept-input-exp');
+            nameInput.setAttribute('data-expense-name', idx);
+            tdLabel.appendChild(document.createTextNode('📋 '));
+            tdLabel.appendChild(nameInput);
+            
+            const tdAmount = document.createElement('td');
+            tdAmount.className = 'amount-cell';
+            const amountInput = document.createElement('input');
+            amountInput.type = 'number';
+            amountInput.step = 'any';
+            amountInput.value = row.amount;
+            amountInput.classList.add('amount-input');
+            amountInput.setAttribute('data-expense-amount', idx);
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            deleteBtn.style.background = 'none';
+            deleteBtn.style.border = 'none';
+            deleteBtn.style.cursor = 'pointer';
+            deleteBtn.style.marginLeft = '8px';
+            deleteBtn.style.color = '#b91c1c';
+            deleteBtn.onclick = (function(i) { return function() { eliminarFila('expense', i); }; })(idx);
+            
+            tdAmount.appendChild(amountInput);
+            tdAmount.appendChild(deleteBtn);
+            tr.appendChild(tdLabel);
+            tr.appendChild(tdAmount);
+            tbody.appendChild(tr);
+        });
+        
+        const addExpenseInline = document.createElement('tr');
+        addExpenseInline.style.backgroundColor = '#f9fafb';
+        addExpenseInline.innerHTML = `<td colspan="2" style="padding:6px 10px;"><button class="tool-btn" id="inlineAddExpense" style="width:100%; background:#fff0e6;"><i class="fas fa-plus"></i> + Añadir gasto</button></td>`;
+        tbody.appendChild(addExpenseInline);
+        
+        // FILAS DE TOTALES (estáticas dentro de la tabla)
+        const totalIncomeCalc = incomeRows.reduce((s, r) => s + r.amount, 0);
+        const totalExpenseCalc = expenseRows.reduce((s, r) => s + r.amount, 0);
+        const balanceCalc = totalIncomeCalc - totalExpenseCalc;
+        
+        const totalRow = document.createElement('tr');
+        totalRow.classList.add('total-row');
+        totalRow.innerHTML = `<td style="font-weight:800;">🔹 SUMA TOTAL INGRESOS</td><td class="readonly-cell" id="displayTotalIncome">${formatMoney(totalIncomeCalc)}</td>`;
+        tbody.appendChild(totalRow);
+        
+        const totalExpRow = document.createElement('tr');
+        totalExpRow.classList.add('total-row');
+        totalExpRow.innerHTML = `<td style="font-weight:800;">🔸 SUMA TOTAL GASTOS</td><td class="readonly-cell" id="displayTotalExpense">${formatMoney(totalExpenseCalc)}</td>`;
+        tbody.appendChild(totalExpRow);
+        
+        const balanceRow = document.createElement('tr');
+        balanceRow.classList.add('balance-row');
+        balanceRow.innerHTML = `<td style="font-weight:800; background:#e0f2fe;">⚖️ SALDO (INGRESOS - GASTOS)</td>
+                                <td class="readonly-cell ${balanceCalc >= 0 ? 'positive' : 'negative'}" id="displayBalance">${formatMoney(balanceCalc)}</td>`;
+        tbody.appendChild(balanceRow);
+        
+        // Eventos a los botones inline
+        const inlineIncomeBtn = document.getElementById('inlineAddIncome');
+        if (inlineIncomeBtn) inlineIncomeBtn.onclick = () => agregarFilaIngreso();
+        const inlineExpenseBtn = document.getElementById('inlineAddExpense');
+        if (inlineExpenseBtn) inlineExpenseBtn.onclick = () => agregarFilaGasto();
+        
+        // Sincronizar valores del modelo a los inputs ya renderizados (ya está bien)
+        // También actualizamos los totales del footer por primera vez
+        calcularTotales();
+    }
+    
+    function agregarFilaIngreso() {
+        incomeRows.push({ name: "Nuevo ingreso", amount: 0 });
+        renderTable();
+        calcularTotales();
+    }
+    
+    function agregarFilaGasto() {
+        expenseRows.push({ name: "Nuevo gasto", amount: 0 });
+        renderTable();
+        calcularTotales();
+    }
+    
+    function eliminarFila(type, index) {
+        if (type === 'income') {
+            if (incomeRows.length > 1) {
+                incomeRows.splice(index, 1);
+            } else {
+                alert("Debe existir al menos un concepto de ingreso. Edítelo o añada otro.");
+                return;
+            }
+        } else {
+            if (expenseRows.length > 1) {
+                expenseRows.splice(index, 1);
+            } else {
+                alert("Debe existir al menos un concepto de gasto.");
+                return;
+            }
+        }
+        renderTable();
+        calcularTotales();
+    }
+    
+    function cargarEjemplo() {
+        // Ejemplo temático: Presupuesto para una fiesta de cumpleaños / viaje escolar (basado en página 4)
+        incomeRows = [
+            { name: "Aporte de compañeros (fiesta)", amount: 150.00 },
+            { name: "Colaboración de padres", amount: 200.00 },
+            { name: "Venta de rifas / postres", amount: 85.50 }
+        ];
+        expenseRows = [
+            { name: "Comida para 20 personas", amount: 110.00 },
+            { name: "Pastel decorado", amount: 35.00 },
+            { name: "Bebidas y refrescos", amount: 45.00 },
+            { name: "Alquiler de salón", amount: 70.00 },
+            { name: "Decoración y globos", amount: 25.00 },
+            { name: "Imprevistos", amount: 20.00 }
+        ];
+        renderTable();
+        calcularTotales();
+    }
+    
+    function limpiarTodo() {
+        if (confirm("¿Eliminar todos los datos? Perderás los cambios actuales.")) {
+            incomeRows = [{ name: "Ingreso principal", amount: 0 }];
+            expenseRows = [{ name: "Gasto principal", amount: 0 }];
+            renderTable();
+            calcularTotales();
+        }
+    }
+    
+    // Inicialización y eventos de botones principales
+    document.getElementById('calcularBtn').addEventListener('click', () => calcularTotales());
+    document.getElementById('cargarEjemploBtn').addEventListener('click', () => cargarEjemplo());
+    document.getElementById('resetLimpiarBtn').addEventListener('click', () => limpiarTodo());
+    document.getElementById('addIncomeRowBtn').addEventListener('click', () => agregarFilaIngreso());
+    document.getElementById('addExpenseRowBtn').addEventListener('click', () => agregarFilaGasto());
+    
+    // Render inicial
+    renderTable();
+    calcularTotales();
+</script>
+</body>
+</html>

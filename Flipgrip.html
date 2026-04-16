@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FlipGrid Style: Avatar explica ¿Por qué el Banco B es mejor? | Interés Simple</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #eef2fa 0%, #dce5f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        /* Contenedor estilo FlipGrid */
+        .flipgrid-container {
+            max-width: 1100px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 56px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .header {
+            background: #0b2b3b;
+            padding: 20px 32px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .flipgrid-badge {
+            background: #f97316;
+            padding: 5px 16px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .video-stage {
+            background: #101f2c;
+            padding: 30px 20px 20px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .avatar-card {
+            background: linear-gradient(145deg, #1e3a5f, #0f2c3f);
+            border-radius: 48px;
+            padding: 20px;
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.4);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .avatar-canvas-container {
+            background: #1f4a6e;
+            border-radius: 42px;
+            padding: 10px;
+            margin-bottom: 18px;
+        }
+
+        canvas {
+            background: #eef3fc;
+            border-radius: 36px;
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+            display: block;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin: 20px 0 12px;
+        }
+
+        .btn {
+            background: #f97316;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #1e293b;
+        }
+
+        .btn:hover {
+            background: #fd8b3a;
+            transform: scale(0.97);
+        }
+
+        .timer {
+            background: #000000aa;
+            backdrop-filter: blur(8px);
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffdd99;
+            margin-top: 10px;
+        }
+
+        .explicacion-texto {
+            background: #fef9e6;
+            padding: 18px 24px;
+            margin: 20px 20px 20px 20px;
+            border-radius: 32px;
+            border-left: 6px solid #f97316;
+        }
+
+        .explicacion-texto h3 {
+            color: #1e3a5f;
+            margin-bottom: 12px;
+        }
+
+        .data-table {
+            background: #f1f5f9;
+            border-radius: 28px;
+            padding: 12px;
+            margin: 16px 20px;
+            font-size: 0.8rem;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1e3a5f;
+            color: white;
+            padding: 8px;
+        }
+
+        td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        footer {
+            background: #f8fafc;
+            padding: 14px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+
+        @media (max-width: 700px) {
+            .btn {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+            }
+            .header h1 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="flipgrid-container">
+    <div class="header">
+        <h1>
+            🎥 FlipGrid · Explica con Avatar
+            <span class="flipgrid-badge">Video educativo 1 minuto</span>
+        </h1>
+        <div>📊 Banco B vs Banco A y C</div>
+    </div>
+
+    <div class="video-stage">
+        <div class="avatar-card">
+            <div class="avatar-canvas-container">
+                <canvas id="avatarCanvas" width="500" height="300" style="width:100%; max-width:500px; height:auto; background:#eef3fc; border-radius: 32px;"></canvas>
+            </div>
+            <div class="controls">
+                <button id="playBtn" class="btn">▶️ Reproducir explicación (Avatar)</button>
+                <button id="resetBtn" class="btn btn-secondary">🔄 Reiniciar video</button>
+            </div>
+            <div id="timerDisplay" class="timer">⏱️ 0:00 / 1:00</div>
+            <div style="font-size:0.75rem; margin-top: 12px; color:#ffdd99;">✨ Avatar docente: "¿Por qué el Banco B es mejor aunque su tasa es más alta?"</div>
+        </div>
+    </div>
+
+    <div class="explicacion-texto">
+        <h3>🧠 ¿Por qué gana el Banco B? (Explicación clave)</h3>
+        <p><strong>Aunque la tasa del Banco B (13% anual) es más alta que la del Banco C (10%), y ligeramente menor que la del Banco A (15%), el Banco B termina siendo más conveniente porque:</strong><br>
+        ➜ Su <strong>capital a financiar es el más bajo</strong> ($2.000.000 vs $2.250.000 y $2.500.000) debido a una cuota inicial del 20%.<br>
+        ➜ El <strong>interés simple total</strong> = (Capital × tasa × tiempo)/100. Aunque el tiempo del Banco B es 25 años, el menor capital reduce drásticamente el interés.<br>
+        ➜ <strong>Monto final</strong> (capital + interés) = $8.500.000, mientras que Banco A paga $9.000.000 y Banco C $10.000.000.<br>
+        📌 <strong>Conclusión:</strong> En interés simple, el capital financiado influye más que la tasa cuando la diferencia es significativa. ¡Siempre revisa el monto total!</p>
+    </div>
+
+    <div class="data-table">
+        <table>
+            <thead>
+                <tr><th>Banco</th><th>Cuota inicial</th><th>Capital financiado</th><th>Tasa anual</th><th>Tiempo</th><th>Interés total</th><th>Monto final</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Banco A</td><td>10%</td><td>$2.250.000</td><td>15%</td><td>20 años</td><td>$6.750.000</td><td>$9.000.000</td></tr>
+                <tr><td><strong>Banco B ✅</strong></td><td>20%</td><td>$2.000.000</td><td>13%</td><td>25 años</td><td>$6.500.000</td><td><strong>$8.500.000</strong></td></tr>
+                <tr><td>Banco C</td><td>0%</td><td>$2.500.000</td><td>10%</td><td>30 años</td><td>$7.500.000</td><td>$10.000.000</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <footer>
+        🎙️ FlipGrid Style - Avatar educativo · 1 minuto · Tema: Interés simple y comparación de créditos hipotecarios (Familia Álvarez - PDF)
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // ---------- AVATAR ANIMADO CON CANVAS + SÍNTESIS DE VOZ (Web Speech API) + Temporizador ----------
+        const canvas = document.getElementById('avatarCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Dimensiones reales del canvas (dibujo fijo)
+        canvas.width = 500;
+        canvas.height = 300;
+        
+        // Estado del avatar: ojos parpadeantes, boca hablando
+        let isSpeaking = false;
+        let mouthOpen = false;
+        let blink = false;
+        let blinkCounter = 0;
+        let animationFrame = null;
+        let currentSpeechUtterance = null;
+        let speechActive = false;
+        
+        // Temporizador 60 segundos
+        let startTime = null;
+        let timerInterval = null;
+        let isPlaying = false;
+        
+        const timerDisplay = document.getElementById('timerDisplay');
+        const playBtn = document.getElementById('playBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Texto completo que el avatar dirá (explicación de por qué Banco B es mejor ~ 55 segundos, ritmo pausado)
+        const speechText = `Hola, soy tu avatar educativo. 
+        Vamos a entender por qué el Banco B es mejor aunque su tasa de interés sea más alta que la del Banco C. 
+        Observa los datos: El Banco A tiene tasa 15% y capital financiado de dos millones doscientos cincuenta mil pesos. 
+        El Banco B tiene tasa trece por ciento, pero su capital financiado es solo dos millones de pesos porque pide una cuota inicial del veinte por ciento. 
+        El Banco C tiene tasa más baja, diez por ciento, pero su capital financiado es dos millones quinientos mil pesos y además dura treinta años. 
+        Al aplicar la fórmula de interés simple, el interés total del Banco B es seis millones quinientos mil pesos, mientras que el Banco A paga seis millones setecientos cincuenta mil y el Banco C paga siete millones quinientos mil. 
+        Por lo tanto, el monto final más bajo es el del Banco B: ocho millones quinientos mil pesos. 
+        La lección es clara: un capital más bajo puede compensar una tasa más alta en el interés simple. ¡Siempre revisa el monto total a pagar!`;
+        
+        // Función para dibujar avatar (estilo docente animado)
+        function drawAvatar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Fondo degradado
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, '#d9e6f5');
+            grad.addColorStop(1, '#c2d6e8');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Cuerpo / camisa
+            ctx.fillStyle = '#2c5a7a';
+            ctx.beginPath();
+            ctx.ellipse(250, 210, 70, 80, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Corbata
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.moveTo(250, 180);
+            ctx.lineTo(235, 220);
+            ctx.lineTo(250, 240);
+            ctx.lineTo(265, 220);
+            ctx.fill();
+            
+            // Cabeza
+            ctx.fillStyle = '#FDD7A4';
+            ctx.beginPath();
+            ctx.ellipse(250, 130, 55, 60, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Ojos
+            ctx.fillStyle = '#2d2d2d';
+            // parpadeo: si blink => ojos cerrados (linea)
+            if (blink) {
+                ctx.beginPath();
+                ctx.moveTo(225, 120);
+                ctx.lineTo(240, 120);
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(260, 120);
+                ctx.lineTo(275, 120);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.arc(232, 120, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(268, 120, 6, 0, Math.PI * 2);
+                ctx.fill();
+                // brillo
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(229, 117, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(265, 117, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Ceja (expresiva)
+            ctx.fillStyle = '#4a3b2c';
+            ctx.beginPath();
+            ctx.ellipse(232, 105, 12, 5, -0.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(268, 105, 12, 5, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Boca (hablando o sonriendo)
+            ctx.beginPath();
+            if (mouthOpen && isSpeaking) {
+                // boca abierta estilo parlante
+                ctx.arc(250, 155, 14, 0.1, Math.PI - 0.1);
+                ctx.lineTo(250, 165);
+                ctx.fillStyle = '#b34e4e';
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.ellipse(250, 155, 8, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.arc(250, 152, 12, 0.05, Math.PI - 0.05);
+                ctx.lineTo(250, 158);
+                ctx.fillStyle = '#9b5a3a';
+                ctx.fill();
+            }
+            
+            // Anteojos
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(232, 120, 13, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(268, 120, 13, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(245, 120);
+            ctx.lineTo(255, 120);
+            ctx.stroke();
+            
+            // Pestañas / personalidad
+            ctx.fillStyle = '#8B5A2B';
+            ctx.beginPath();
+            ctx.ellipse(250, 185, 18, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Animación: parpadeo y boca
+        function animateAvatar() {
+            if (!canvas.isConnected) return;
+            // Parpadeo aleatorio
+            if (Math.random() < 0.008 && !blink) {
+                blink = true;
+                setTimeout(() => { blink = false; }, 120);
+            }
+            // Movimiento de boca si está hablando
+            if (speechActive && isPlaying) {
+                // simular apertura/cierre rítmico
+                mouthOpen = !mouthOpen;
+            } else {
+                mouthOpen = false;
+            }
+            drawAvatar();
+            requestAnimationFrame(animateAvatar);
+        }
+        
+        // Función para detener cualquier síntesis en curso
+        function stopSpeaking() {
+            if (currentSpeechUtterance) {
+                window.speechSynthesis.cancel();
+                currentSpeechUtterance = null;
+            }
+            speechActive = false;
+            isSpeaking = false;
+            mouthOpen = false;
+            drawAvatar();
+        }
+        
+        // Función para iniciar el video de 1 minuto con voz
+        function startVideoExplanation() {
+            if (isPlaying) return;
+            // Reiniciar si ya estaba activo
+            stopSpeaking();
+            // Resetear temporizador
+            if (timerInterval) clearInterval(timerInterval);
+            startTime = Date.now();
+            isPlaying = true;
+            speechActive = true;
+            isSpeaking = true;
+            
+            // Actualizar timer cada segundo
+            timerInterval = setInterval(() => {
+                if (!isPlaying) return;
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const remaining = Math.max(0, 60 - elapsed);
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                timerDisplay.innerHTML = `⏱️ ${mins}:${secs < 10 ? '0' : ''}${secs} / 1:00`;
+                if (remaining <= 0) {
+                    // tiempo terminado
+                    clearInterval(timerInterval);
+                    if (isPlaying) {
+                        stopVideoExplanation();
+                        timerDisplay.innerHTML = `⏱️ 0:00 / 1:00 (Finalizado)`;
+                        alert("⏰ Video de 1 minuto finalizado. El avatar ha completado su explicación.");
+                    }
+                }
+            }, 1000);
+            
+            // Usar síntesis de voz
+            const utterance = new SpeechSynthesisUtterance(speechText);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.9;    // velocidad pausada para 1 minuto aprox
+            utterance.pitch = 1.1;
+            utterance.onend = () => {
+                // Terminar naturalmente o antes de tiempo
+                if (isPlaying) {
+                    // finalizó el speech antes del minuto, detenemos control
+                    stopVideoExplanation();
+                    timerDisplay.innerHTML = `⏱️ Finalizado (Explicación completa)`;
+                }
+                speechActive = false;
+                isSpeaking = false;
+                mouthOpen = false;
+                drawAvatar();
+            };
+            utterance.onerror = () => {
+                speechActive = false;
+                isSpeaking = false;
+                drawAvatar();
+            };
+            currentSpeechUtterance = utterance;
+            window.speechSynthesis.speak(utterance);
+            
+            // Si por alguna razón el speech dura más de 60 segundos, se corta en el timer
+            // programar corte forzoso
+            setTimeout(() => {
+                if (isPlaying && (Date.now() - startTime) >= 60000) {
+                    stopVideoExplanation();
+                }
+            }, 60000);
+        }
+        
+        function stopVideoExplanation() {
+            if (timerInterval) clearInterval(timerInterval);
+            stopSpeaking();
+            isPlaying = false;
+            speechActive = false;
+            isSpeaking = false;
+            mouthOpen = false;
+            drawAvatar();
+            // No resetear el texto del timer, mostrar finalizado
+            if (startTime && (Date.now() - startTime) >= 60000) {
+                timerDisplay.innerHTML = `⏱️ 0:00 / 1:00 (Explicación lista)`;
+            } else {
+                timerDisplay.innerHTML = `⏱️ 0:00 / 1:00 (Detenido)`;
+            }
+        }
+        
+        function resetVideo() {
+            stopVideoExplanation();
+            startTime = null;
+            isPlaying = false;
+            timerDisplay.innerHTML = `⏱️ 0:00 / 1:00`;
+            drawAvatar();
+            // cancelar cualquier voz residual
+            window.speechSynthesis.cancel();
+            speechActive = false;
+            isSpeaking = false;
+        }
+        
+        // Eventos
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                // si está en curso, lo detenemos y reiniciamos para poder volver a empezar?
+                resetVideo();
+                startVideoExplanation();
+            } else {
+                startVideoExplanation();
+            }
+        });
+        
+        resetBtn.addEventListener('click', () => {
+            resetVideo();
+        });
+        
+        // Iniciar animación del avatar
+        animateAvatar();
+        drawAvatar();
+        
+        // Prevenir que la síntesis se acumule al salir
+        window.addEventListener('beforeunload', () => {
+            window.speechSynthesis.cancel();
+        });
+    })();
+</script>
+</body>
+</html>
